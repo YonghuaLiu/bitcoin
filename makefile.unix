@@ -6,18 +6,21 @@
 
 INCLUDEPATHS= \
  -I"/usr/include" \
- -I"/usr/local/include/wx-2.9" \
- -I"/usr/local/lib/wx/include/gtk2-unicode-debug-static-2.9"
+ -I"/usr/include/wx-3.2" \
+ -I"/usr/local/bdb-4.7.25/include" \
+ -I"/usr/lib/x86_64-linux-gnu/wx/include/gtk3-unicode-3.2"
 
 LIBPATHS= \
  -L"/usr/lib" \
- -L"/usr/local/lib"
+ -L"/usr/local/lib" \
+ -L"/usr/local/bdb-4.7.25/lib" \
+ -L"/usr/lib/x86_64-linux-gnu"
 
-WXLIBS= \
- -Wl,-Bstatic \
-   -l wx_gtk2ud-2.9 \
- -Wl,-Bdynamic \
-   -l gtk-x11-2.0 -l SM
+WX_VERSION = 3.2
+WX_CONFIG = wx-config  # 若自定义安装，需指定路径：/opt/wxWidgets-3.2/bin/wx-config
+WX_MODE = debug     # 可选 debug/release，对应链接 Debug/Release 库
+
+WXLIBS += $(shell $(WX_CONFIG) --libs --$(WX_MODE))
 
 LIBS= \
  -Wl,-Bstatic \

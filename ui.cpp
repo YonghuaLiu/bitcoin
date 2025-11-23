@@ -373,12 +373,12 @@ void CMainFrame::OnIconize(wxIconizeEvent& event)
     // Event is sent when the frame is minimized or restored.
     // wxWidgets 2.8.9 doesn't have IsIconized() so there's no way
     // to get rid of the deprecated warning.  Just ignore it.
-    if (!event.Iconized())
+    if (!event.IsIconized())
         fClosedToTray = false;
 //#ifdef __WXMSW__
     // The tray icon sometimes disappears on ubuntu karmic
     // Hiding the taskbar button doesn't work cleanly on ubuntu lucid
-    if (fMinimizeToTray && event.Iconized())
+    if (fMinimizeToTray && event.IsIconized())
         fClosedToTray = true;
     Show(!fClosedToTray);
 //#endif
@@ -914,9 +914,9 @@ void ThreadDelayedRepaint(void* parg)
             if (pframeMain)
             {
                 printf("DelayedRepaint\n");
-                wxPaintEvent event;
+                //wxPaintEvent event;
                 pframeMain->fRefresh = true;
-                pframeMain->GetEventHandler()->AddPendingEvent(event);
+                //pframeMain->GetEventHandler()->AddPendingEvent(event);
             }
         }
         Sleep(nRepaintInterval);
@@ -939,9 +939,9 @@ void MainFrameRepaint()
         nLastRepaintRequest = GetTimeMillis();
 
         printf("MainFrameRepaint\n");
-        wxPaintEvent event;
+        //wxPaintEvent event;
         pframeMain->fRefresh = true;
-        pframeMain->GetEventHandler()->AddPendingEvent(event);
+        //pframeMain->GetEventHandler()->AddPendingEvent(event);
     }
 }
 
@@ -1920,8 +1920,8 @@ void CSendingDialog::OnPaint(wxPaintEvent& event)
 void CSendingDialog::Repaint()
 {
     Refresh();
-    wxPaintEvent event;
-    GetEventHandler()->AddPendingEvent(event);
+    //wxPaintEvent event;
+    //GetEventHandler()->AddPendingEvent(event);
 }
 
 bool CSendingDialog::Status()
