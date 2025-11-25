@@ -1,15 +1,15 @@
 ///////////////////////////////////////////////////////////////////////////
-// C++ code generated with wxFormBuilder (version Apr 16 2008)
+// C++ code generated with wxFormBuilder (version 4.2.1-115-g11c2dec8-dirty)
 // http://www.wxformbuilder.org/
 //
-// PLEASE DO "NOT" EDIT THIS FILE!
+// PLEASE DO *NOT* EDIT THIS FILE!
 ///////////////////////////////////////////////////////////////////////////
 
-#ifndef __uibase__
-#define __uibase__
+#pragma once
 
+#include <wx/artprov.h>
+#include <wx/xrc/xmlres.h>
 #include <wx/intl.h>
-
 #include <wx/string.h>
 #include <wx/bitmap.h>
 #include <wx/image.h>
@@ -40,83 +40,82 @@
 
 ///////////////////////////////////////////////////////////////////////////
 
-#define wxID_MAINFRAME 1000
-#define wxID_OPTIONSGENERATEBITCOINS 1001
-#define wxID_BUTTONSEND 1002
-#define wxID_BUTTONRECEIVE 1003
-#define wxID_TEXTCTRLADDRESS 1004
-#define wxID_BUTTONNEW 1005
-#define wxID_BUTTONCOPY 1006
-#define wxID_TRANSACTIONFEE 1007
-#define wxID_PROXYIP 1008
-#define wxID_PROXYPORT 1009
-#define wxID_TEXTCTRLPAYTO 1010
-#define wxID_BUTTONPASTE 1011
-#define wxID_BUTTONADDRESSBOOK 1012
-#define wxID_TEXTCTRLAMOUNT 1013
-#define wxID_CHOICETRANSFERTYPE 1014
-#define wxID_LISTCTRL 1015
-#define wxID_BUTTONRENAME 1016
-#define wxID_PANELSENDING 1017
-#define wxID_LISTCTRLSENDING 1018
-#define wxID_PANELRECEIVING 1019
-#define wxID_LISTCTRLRECEIVING 1020
-#define wxID_BUTTONDELETE 1021
-#define wxID_BUTTONEDIT 1022
-#define wxID_TEXTCTRL 1023
+#define wxID_MAINFRAME 6000
+#define wxID_OPTIONSGENERATEBITCOINS 6001
+#define wxID_BUTTONSEND 6002
+#define wxID_BUTTONRECEIVE 6003
+#define wxID_TEXTCTRLADDRESS 6004
+#define wxID_BUTTONNEW 6005
+#define wxID_BUTTONCOPY 6006
+#define wxID_TRANSACTIONFEE 6007
+#define wxID_PROXYIP 6008
+#define wxID_PROXYPORT 6009
+#define wxID_TEXTCTRLPAYTO 6010
+#define wxID_BUTTONPASTE 6011
+#define wxID_BUTTONADDRESSBOOK 6012
+#define wxID_TEXTCTRLAMOUNT 6013
+#define wxID_CHOICETRANSFERTYPE 6014
+#define wxID_LISTCTRL 6015
+#define wxID_BUTTONRENAME 6016
+#define wxID_PANELSENDING 6017
+#define wxID_LISTCTRLSENDING 6018
+#define wxID_PANELRECEIVING 6019
+#define wxID_LISTCTRLRECEIVING 6020
+#define wxID_BUTTONDELETE 6021
+#define wxID_BUTTONEDIT 6022
+#define wxID_TEXTCTRL 6023
 
 ///////////////////////////////////////////////////////////////////////////////
 /// Class CMainFrameBase
 ///////////////////////////////////////////////////////////////////////////////
-class CMainFrameBase : public wxFrame 
+class CMainFrameBase : public wxFrame
 {
 	private:
-	
+
 	protected:
 		wxMenuBar* m_menubar;
 		wxMenu* m_menuFile;
 		wxMenu* m_menuHelp;
 		wxToolBar* m_toolBar;
-		
+		wxToolBarToolBase* m_tool1;
+		wxToolBarToolBase* m_tool2;
 		wxStaticText* m_staticText32;
 		wxButton* m_buttonNew;
 		wxButton* m_buttonCopy;
-		
 		wxStaticText* m_staticText41;
 		wxStaticText* m_staticTextBalance;
-		
 		wxChoice* m_choiceFilter;
 		wxNotebook* m_notebook;
 		wxPanel* m_panel9;
 		wxPanel* m_panel91;
 		wxPanel* m_panel92;
 		wxPanel* m_panel93;
-		
-		// Virtual event handlers, overide them in your derived class
-		virtual void OnClose( wxCloseEvent& event ){ event.Skip(); }
-		virtual void OnIconize( wxIconizeEvent& event ){ event.Skip(); }
-		virtual void OnIdle( wxIdleEvent& event ){ event.Skip(); }
-		virtual void OnMouseEvents( wxMouseEvent& event ){ event.Skip(); }
-		virtual void OnPaint( wxPaintEvent& event ){ event.Skip(); }
-		virtual void OnMenuFileExit( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnMenuOptionsGenerate( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnUpdateUIOptionsGenerate( wxUpdateUIEvent& event ){ event.Skip(); }
-		virtual void OnMenuOptionsChangeYourAddress( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnMenuOptionsOptions( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnMenuHelpAbout( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonSend( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonAddressBook( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnKeyDown( wxKeyEvent& event ){ event.Skip(); }
-		virtual void OnMouseEventsAddress( wxMouseEvent& event ){ event.Skip(); }
-		virtual void OnSetFocusAddress( wxFocusEvent& event ){ event.Skip(); }
-		virtual void OnButtonNew( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonCopy( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnNotebookPageChanged( wxNotebookEvent& event ){ event.Skip(); }
-		virtual void OnListColBeginDrag( wxListEvent& event ){ event.Skip(); }
-		virtual void OnListItemActivated( wxListEvent& event ){ event.Skip(); }
-		virtual void OnPaintListCtrl( wxPaintEvent& event ){ event.Skip(); }
-		
-	
+
+		// Virtual event handlers, override them in your derived class
+		virtual void OnClose( wxCloseEvent& event ) { event.Skip(); }
+		virtual void OnIconize( wxIconizeEvent& event ) { event.Skip(); }
+		virtual void OnIdle( wxIdleEvent& event ) { event.Skip(); }
+		virtual void OnMouseEvents( wxMouseEvent& event ) { event.Skip(); }
+		virtual void OnPaint( wxPaintEvent& event ) { event.Skip(); }
+		virtual void OnMenuFileExit( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnMenuOptionsGenerate( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnUpdateUIOptionsGenerate( wxUpdateUIEvent& event ) { event.Skip(); }
+		virtual void OnMenuOptionsChangeYourAddress( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnMenuOptionsOptions( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnMenuHelpAbout( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonSend( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonAddressBook( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnKeyDown( wxKeyEvent& event ) { event.Skip(); }
+		virtual void OnMouseEventsAddress( wxMouseEvent& event ) { event.Skip(); }
+		virtual void OnSetFocusAddress( wxFocusEvent& event ) { event.Skip(); }
+		virtual void OnButtonNew( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonCopy( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnNotebookPageChanged( wxNotebookEvent& event ) { event.Skip(); }
+		virtual void OnListColBeginDrag( wxListEvent& event ) { event.Skip(); }
+		virtual void OnListItemActivated( wxListEvent& event ) { event.Skip(); }
+		virtual void OnPaintListCtrl( wxPaintEvent& event ) { event.Skip(); }
+
+
 	public:
 		wxMenu* m_menuOptions;
 		wxStatusBar* m_statusBar;
@@ -125,44 +124,47 @@ class CMainFrameBase : public wxFrame
 		wxListCtrl* m_listCtrlSentReceived;
 		wxListCtrl* m_listCtrlSent;
 		wxListCtrl* m_listCtrlReceived;
+
 		CMainFrameBase( wxWindow* parent, wxWindowID id = wxID_MAINFRAME, const wxString& title = _("Bitcoin"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 723,484 ), long style = wxDEFAULT_FRAME_STYLE|wxRESIZE_BORDER|wxTAB_TRAVERSAL );
+
 		~CMainFrameBase();
-	
+
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 /// Class CTxDetailsDialogBase
 ///////////////////////////////////////////////////////////////////////////////
-class CTxDetailsDialogBase : public wxDialog 
+class CTxDetailsDialogBase : public wxDialog
 {
 	private:
-	
+
 	protected:
 		wxHtmlWindow* m_htmlWin;
 		wxButton* m_buttonOK;
-		
-		// Virtual event handlers, overide them in your derived class
-		virtual void OnButtonOK( wxCommandEvent& event ){ event.Skip(); }
-		
-	
+
+		// Virtual event handlers, override them in your derived class
+		virtual void OnButtonOK( wxCommandEvent& event ) { event.Skip(); }
+
+
 	public:
+
 		CTxDetailsDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Transaction Details"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 620,450 ), long style = wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER );
+
 		~CTxDetailsDialogBase();
-	
+
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 /// Class COptionsDialogBase
 ///////////////////////////////////////////////////////////////////////////////
-class COptionsDialogBase : public wxDialog 
+class COptionsDialogBase : public wxDialog
 {
 	private:
-	
+
 	protected:
 		wxListBox* m_listBox;
 		wxScrolledWindow* m_scrolledWindow;
 		wxPanel* m_panelMain;
-		
 		wxStaticText* m_staticText32;
 		wxStaticText* m_staticText31;
 		wxTextCtrl* m_textCtrlTransactionFee;
@@ -173,77 +175,72 @@ class COptionsDialogBase : public wxDialog
 		wxCheckBox* m_checkBoxMinimizeToTray;
 		wxCheckBox* m_checkBoxMinimizeOnClose;
 		wxCheckBox* m_checkBoxUseProxy;
-		
 		wxStaticText* m_staticTextProxyIP;
 		wxTextCtrl* m_textCtrlProxyIP;
 		wxStaticText* m_staticTextProxyPort;
 		wxTextCtrl* m_textCtrlProxyPort;
 		wxPanel* m_panelTest2;
-		
 		wxStaticText* m_staticText321;
 		wxStaticText* m_staticText69;
 		wxButton* m_buttonOK;
 		wxButton* m_buttonCancel;
 		wxButton* m_buttonApply;
-		
-		// Virtual event handlers, overide them in your derived class
-		virtual void OnListBox( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnKillFocusTransactionFee( wxFocusEvent& event ){ event.Skip(); }
-		virtual void OnCheckBoxLimitProcessors( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnCheckBoxMinimizeToTray( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnCheckBoxUseProxy( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnKillFocusProxy( wxFocusEvent& event ){ event.Skip(); }
-		virtual void OnButtonOK( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonCancel( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonApply( wxCommandEvent& event ){ event.Skip(); }
-		
-	
+
+		// Virtual event handlers, override them in your derived class
+		virtual void OnListBox( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnKillFocusTransactionFee( wxFocusEvent& event ) { event.Skip(); }
+		virtual void OnCheckBoxLimitProcessors( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnCheckBoxMinimizeToTray( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnCheckBoxUseProxy( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnKillFocusProxy( wxFocusEvent& event ) { event.Skip(); }
+		virtual void OnButtonOK( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonCancel( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonApply( wxCommandEvent& event ) { event.Skip(); }
+
+
 	public:
+
 		COptionsDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Options"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 540,360 ), long style = wxDEFAULT_DIALOG_STYLE );
+
 		~COptionsDialogBase();
-	
+
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 /// Class CAboutDialogBase
 ///////////////////////////////////////////////////////////////////////////////
-class CAboutDialogBase : public wxDialog 
+class CAboutDialogBase : public wxDialog
 {
 	private:
-	
+
 	protected:
 		wxStaticBitmap* m_bitmap;
-		
 		wxStaticText* m_staticText40;
-		
 		wxStaticText* m_staticTextMain;
-		
-		
 		wxButton* m_buttonOK;
-		
-		// Virtual event handlers, overide them in your derived class
-		virtual void OnButtonOK( wxCommandEvent& event ){ event.Skip(); }
-		
-	
+
+		// Virtual event handlers, override them in your derived class
+		virtual void OnButtonOK( wxCommandEvent& event ) { event.Skip(); }
+
+
 	public:
 		wxStaticText* m_staticTextVersion;
+
 		CAboutDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("About Bitcoin"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 532,315 ), long style = wxDEFAULT_DIALOG_STYLE );
+
 		~CAboutDialogBase();
-	
+
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 /// Class CSendDialogBase
 ///////////////////////////////////////////////////////////////////////////////
-class CSendDialogBase : public wxDialog 
+class CSendDialogBase : public wxDialog
 {
 	private:
-	
+
 	protected:
-		
-		
 		wxStaticText* m_staticTextInstructions;
-		
 		wxStaticBitmap* m_bitmapCheckMark;
 		wxStaticText* m_staticText36;
 		wxTextCtrl* m_textCtrlAddress;
@@ -253,170 +250,166 @@ class CSendDialogBase : public wxDialog
 		wxTextCtrl* m_textCtrlAmount;
 		wxStaticText* m_staticText20;
 		wxChoice* m_choiceTransferType;
-		
-		
 		wxStaticText* m_staticTextFrom;
 		wxTextCtrl* m_textCtrlFrom;
 		wxStaticText* m_staticTextMessage;
 		wxTextCtrl* m_textCtrlMessage;
-		
 		wxButton* m_buttonSend;
 		wxButton* m_buttonCancel;
-		
-		// Virtual event handlers, overide them in your derived class
-		virtual void OnKeyDown( wxKeyEvent& event ){ event.Skip(); }
-		virtual void OnTextAddress( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonPaste( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonAddressBook( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnKillFocusAmount( wxFocusEvent& event ){ event.Skip(); }
-		virtual void OnButtonSend( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonCancel( wxCommandEvent& event ){ event.Skip(); }
-		
-	
+
+		// Virtual event handlers, override them in your derived class
+		virtual void OnKeyDown( wxKeyEvent& event ) { event.Skip(); }
+		virtual void OnTextAddress( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonPaste( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonAddressBook( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnKillFocusAmount( wxFocusEvent& event ) { event.Skip(); }
+		virtual void OnButtonSend( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonCancel( wxCommandEvent& event ) { event.Skip(); }
+
+
 	public:
-		CSendDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Send Coins"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 675,298 ), long style = wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER );
+
+		CSendDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Send Coins"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 690,300 ), long style = wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER );
+
 		~CSendDialogBase();
-	
+
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 /// Class CSendingDialogBase
 ///////////////////////////////////////////////////////////////////////////////
-class CSendingDialogBase : public wxDialog 
+class CSendingDialogBase : public wxDialog
 {
 	private:
-	
+
 	protected:
 		wxStaticText* m_staticTextSending;
 		wxTextCtrl* m_textCtrlStatus;
-		
 		wxButton* m_buttonOK;
 		wxButton* m_buttonCancel;
-		
-		// Virtual event handlers, overide them in your derived class
-		virtual void OnClose( wxCloseEvent& event ){ event.Skip(); }
-		virtual void OnPaint( wxPaintEvent& event ){ event.Skip(); }
-		virtual void OnButtonOK( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonCancel( wxCommandEvent& event ){ event.Skip(); }
-		
-	
+
+		// Virtual event handlers, override them in your derived class
+		virtual void OnClose( wxCloseEvent& event ) { event.Skip(); }
+		virtual void OnPaint( wxPaintEvent& event ) { event.Skip(); }
+		virtual void OnButtonOK( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonCancel( wxCommandEvent& event ) { event.Skip(); }
+
+
 	public:
+
 		CSendingDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Sending..."), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 442,151 ), long style = wxDEFAULT_DIALOG_STYLE );
+
 		~CSendingDialogBase();
-	
+
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 /// Class CYourAddressDialogBase
 ///////////////////////////////////////////////////////////////////////////////
-class CYourAddressDialogBase : public wxDialog 
+class CYourAddressDialogBase : public wxDialog
 {
 	private:
-	
+
 	protected:
-		
 		wxStaticText* m_staticText45;
 		wxListCtrl* m_listCtrl;
-		
 		wxButton* m_buttonRename;
 		wxButton* m_buttonNew;
 		wxButton* m_buttonCopy;
 		wxButton* m_buttonOK;
 		wxButton* m_buttonCancel;
-		
-		// Virtual event handlers, overide them in your derived class
-		virtual void OnClose( wxCloseEvent& event ){ event.Skip(); }
-		virtual void OnListEndLabelEdit( wxListEvent& event ){ event.Skip(); }
-		virtual void OnListItemActivated( wxListEvent& event ){ event.Skip(); }
-		virtual void OnListItemSelected( wxListEvent& event ){ event.Skip(); }
-		virtual void OnButtonRename( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonNew( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonCopy( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonOK( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonCancel( wxCommandEvent& event ){ event.Skip(); }
-		
-	
+
+		// Virtual event handlers, override them in your derived class
+		virtual void OnClose( wxCloseEvent& event ) { event.Skip(); }
+		virtual void OnListEndLabelEdit( wxListEvent& event ) { event.Skip(); }
+		virtual void OnListItemActivated( wxListEvent& event ) { event.Skip(); }
+		virtual void OnListItemSelected( wxListEvent& event ) { event.Skip(); }
+		virtual void OnButtonRename( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonNew( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonCopy( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonOK( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonCancel( wxCommandEvent& event ) { event.Skip(); }
+
+
 	public:
+
 		CYourAddressDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Your Bitcoin Addresses"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 610,390 ), long style = wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER );
+
 		~CYourAddressDialogBase();
-	
+
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 /// Class CAddressBookDialogBase
 ///////////////////////////////////////////////////////////////////////////////
-class CAddressBookDialogBase : public wxDialog 
+class CAddressBookDialogBase : public wxDialog
 {
 	private:
-	
+
 	protected:
 		wxNotebook* m_notebook;
 		wxPanel* m_panelSending;
-		
 		wxStaticText* m_staticText55;
 		wxListCtrl* m_listCtrlSending;
 		wxPanel* m_panelReceiving;
-		
 		wxStaticText* m_staticText45;
-		
 		wxListCtrl* m_listCtrlReceiving;
-		
 		wxButton* m_buttonDelete;
 		wxButton* m_buttonCopy;
 		wxButton* m_buttonEdit;
 		wxButton* m_buttonNew;
 		wxButton* m_buttonOK;
-		
-		// Virtual event handlers, overide them in your derived class
-		virtual void OnClose( wxCloseEvent& event ){ event.Skip(); }
-		virtual void OnNotebookPageChanged( wxNotebookEvent& event ){ event.Skip(); }
-		virtual void OnListEndLabelEdit( wxListEvent& event ){ event.Skip(); }
-		virtual void OnListItemActivated( wxListEvent& event ){ event.Skip(); }
-		virtual void OnListItemSelected( wxListEvent& event ){ event.Skip(); }
-		virtual void OnButtonDelete( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonCopy( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonEdit( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonNew( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonOK( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonCancel( wxCommandEvent& event ){ event.Skip(); }
-		
-	
+
+		// Virtual event handlers, override them in your derived class
+		virtual void OnClose( wxCloseEvent& event ) { event.Skip(); }
+		virtual void OnNotebookPageChanged( wxNotebookEvent& event ) { event.Skip(); }
+		virtual void OnListEndLabelEdit( wxListEvent& event ) { event.Skip(); }
+		virtual void OnListItemActivated( wxListEvent& event ) { event.Skip(); }
+		virtual void OnListItemSelected( wxListEvent& event ) { event.Skip(); }
+		virtual void OnButtonDelete( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonCopy( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonEdit( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonNew( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonOK( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonCancel( wxCommandEvent& event ) { event.Skip(); }
+
+
 	public:
 		wxButton* m_buttonCancel;
+
 		CAddressBookDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Address Book"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 610,390 ), long style = wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER );
+
 		~CAddressBookDialogBase();
-	
+
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 /// Class CGetTextFromUserDialogBase
 ///////////////////////////////////////////////////////////////////////////////
-class CGetTextFromUserDialogBase : public wxDialog 
+class CGetTextFromUserDialogBase : public wxDialog
 {
 	private:
-	
+
 	protected:
-		
 		wxStaticText* m_staticTextMessage1;
 		wxTextCtrl* m_textCtrl1;
 		wxStaticText* m_staticTextMessage2;
 		wxTextCtrl* m_textCtrl2;
-		
-		
 		wxButton* m_buttonOK;
 		wxButton* m_buttonCancel;
-		
-		// Virtual event handlers, overide them in your derived class
-		virtual void OnClose( wxCloseEvent& event ){ event.Skip(); }
-		virtual void OnKeyDown( wxKeyEvent& event ){ event.Skip(); }
-		virtual void OnButtonOK( wxCommandEvent& event ){ event.Skip(); }
-		virtual void OnButtonCancel( wxCommandEvent& event ){ event.Skip(); }
-		
-	
+
+		// Virtual event handlers, override them in your derived class
+		virtual void OnClose( wxCloseEvent& event ) { event.Skip(); }
+		virtual void OnKeyDown( wxKeyEvent& event ) { event.Skip(); }
+		virtual void OnButtonOK( wxCommandEvent& event ) { event.Skip(); }
+		virtual void OnButtonCancel( wxCommandEvent& event ) { event.Skip(); }
+
+
 	public:
-		CGetTextFromUserDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = wxEmptyString, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 440,138 ), long style = wxDEFAULT_DIALOG_STYLE );
+
+		CGetTextFromUserDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = wxEmptyString, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 440,238 ), long style = wxDEFAULT_DIALOG_STYLE );
+
 		~CGetTextFromUserDialogBase();
-	
+
 };
 
-#endif //__uibase__

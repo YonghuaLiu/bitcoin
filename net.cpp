@@ -1362,9 +1362,11 @@ void StartNode(void* parg)
             // cs_vRecv or cs_vSend may be left permanently unreleased,
             // but we always only use TRY_CRITICAL_SECTION on them.
             printf("*** Restarting ThreadSocketHandler ***\n");
-            TerminateThread(hThreadSocketHandler, 0);
+            //TerminateThread(hThreadSocketHandler, 0);
+			pthread_cancel(hThreadSocketHandler);
             #ifdef __WXMSW__
-            CloseHandle(hThreadSocketHandler);
+            //CloseHandle(hThreadSocketHandler);
+			pthread_join(hThreadSocketHandler, NULL);
             #endif
             vnThreadsRunning[0] = 0;
 

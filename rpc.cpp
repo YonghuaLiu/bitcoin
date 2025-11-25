@@ -743,17 +743,32 @@ void ThreadRPCServer2(void* parg)
     printf("ThreadRPCServer started\n");
 
     // Bind to loopback 127.0.0.1 so the socket can only be accessed locally
-    boost::asio::io_service io_service;
+    //boost::asio::io_service io_service;
+	boost::asio::io_context io_ctx;
     tcp::endpoint endpoint(boost::asio::ip::address_v4::loopback(), 8332);
-    tcp::acceptor acceptor(io_service, endpoint);
+    tcp::acceptor acceptor(io_ctx, endpoint);
 
     loop
     {
         // Accept connection
-        tcp::iostream stream;
-        tcp::endpoint peer;
+        //tcp::iostream stream;
+        //tcp::endpoint peer;
+		//boost::asio::ip::tcp::iostream stream;
+		boost::asio::ip::tcp::endpoint peer;
         vnThreadsRunning[4]--;
-        acceptor.accept(*stream.rdbuf(), peer);
+        //acceptor.accept(*stream.rdbuf(), peer);
+		boost::asio::ip::tcp::socket socket(io_ctx);
+		acceptor.accept(socket, peer);
+		//stream.move_from(std::move(socket)); 
+		boost::asio::ip::tcp::iostream stream(std::move(socket));
+		
+		//stream.rdbuf()->assign(
+		//	boost::asio::ip::tcp::v4,  // 传入 socket 的协议（IPv4/IPv6）
+		//	socket.release(),    // 释放 socket 所有权，避免二次操作
+		//	boost::system::error_code()
+		//);
+
+		
         vnThreadsRunning[4]++;
         if (fShutdown)
             return;

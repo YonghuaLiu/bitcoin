@@ -2,6 +2,7 @@
 // Distributed under the MIT/X11 software license, see the accompanying
 // file license.txt or http://www.opensource.org/licenses/mit-license.php.
 
+#define BOOST_BIND_GLOBAL_PLACEHOLDERS
 #ifdef _MSC_VER
 #pragma warning(disable:4786)
 #pragma warning(disable:4804)
@@ -11,11 +12,11 @@
 #ifdef _WIN32_WINNT
 #undef _WIN32_WINNT
 #endif
-#define _WIN32_WINNT 0x0400
+#define _WIN32_WINNT 0x0601
 #ifdef _WIN32_IE
 #undef _WIN32_IE
 #endif
-#define _WIN32_IE 0x0400
+#define _WIN32_IE 0x0601
 #define WIN32_LEAN_AND_MEAN 1
 #define __STDC_LIMIT_MACROS // to enable UINT64_MAX from stdint.h
 #include <wx/wx.h>
@@ -55,7 +56,9 @@
 #include <boost/tuple/tuple_comparison.hpp>
 #include <boost/tuple/tuple_io.hpp>
 #include <boost/array.hpp>
-#include <boost/bind.hpp>
+//#include <boost/bind.hpp>
+#include <boost/bind/bind.hpp>
+using namespace boost::placeholders;
 #include <boost/function.hpp>
 #include <boost/filesystem.hpp>
 #include <boost/algorithm/string.hpp>
@@ -64,6 +67,8 @@
 #include <windows.h>
 #include <winsock2.h>
 #include <mswsock.h>
+#include <rpc.h>
+#include <rpcnsi.h>
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <io.h>
@@ -89,7 +94,14 @@
 using namespace std;
 using namespace boost;
 
-//#include "strlcpy.h"
+
+#ifdef _WIN32
+  #include "strlcpy.h"
+  #ifdef __MINGW32__  // 判断是否是 MinGW 编译器
+    #define _mkdir mkdir  // MinGW 下，_mkdir 等价于 mkdir
+  #endif
+#endif
+
 #include "serialize.h"
 #include "uint256.h"
 #include "util.h"

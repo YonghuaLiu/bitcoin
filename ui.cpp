@@ -1424,8 +1424,10 @@ CTxDetailsDialog::CTxDetailsDialog(wxWindow* parent, CWalletTx wtx) : CTxDetails
 
 void CTxDetailsDialog::OnButtonOK(wxCommandEvent& event)
 {
-    Close();
+    //Close();
     //Destroy();
+	// 替换Close()为EndModal，确保模态对话框正确关闭
+    EndModal(wxID_OK);
 }
 
 
@@ -1531,12 +1533,16 @@ void COptionsDialog::OnKillFocusProxy(wxFocusEvent& event)
 void COptionsDialog::OnButtonOK(wxCommandEvent& event)
 {
     OnButtonApply(event);
-    Close();
+    //Close();
+	// 替换Close()为EndModal，确保模态对话框正确关闭
+    EndModal(wxID_OK);
 }
 
 void COptionsDialog::OnButtonCancel(wxCommandEvent& event)
 {
-    Close();
+    //Close();
+	// 替换Close()为EndModal，确保模态对话框正确关闭
+    EndModal(wxID_OK);
 }
 
 void COptionsDialog::OnButtonApply(wxCommandEvent& event)
@@ -1622,7 +1628,9 @@ CAboutDialog::CAboutDialog(wxWindow* parent) : CAboutDialogBase(parent)
 
 void CAboutDialog::OnButtonOK(wxCommandEvent& event)
 {
-    Close();
+    //Close();
+	// 替换Close()为EndModal，确保模态对话框正确关闭
+    EndModal(wxID_OK);
 }
 
 
