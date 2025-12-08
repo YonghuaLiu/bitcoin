@@ -65,6 +65,7 @@ using namespace boost::placeholders;
 
 #ifdef __WXMSW__
 #include <windows.h>
+#include <ws2tcpip.h>
 #include <winsock2.h>
 #include <mswsock.h>
 #include <rpc.h>

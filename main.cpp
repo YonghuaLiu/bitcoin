@@ -28,6 +28,8 @@ uint256 hashBestChain = 0;
 CBlockIndex* pindexBest = NULL;
 int64 nTimeBestReceived = 0;
 
+int limitReorgDepth = 6;
+
 map<uint256, CBlock*> mapOrphanBlocks;
 multimap<uint256, CBlock*> mapOrphanBlocksByPrev;
 
@@ -1111,6 +1113,13 @@ bool Reorganize(CTxDB& txdb, CBlockIndex* pindexNew)
     vector<CBlockIndex*> vDisconnect;
     for (CBlockIndex* pindex = pindexBest; pindex != pfork; pindex = pindex->pprev)
         vDisconnect.push_back(pindex);
+	// Prevent deep reorganizations
+	if (vDisconnect.size() > limitReorgDepth)
+	{
+		printf("Warning:deep reorgs rejected.[limit the reorg depth is %d,current reorg depth is %d.]\n",limitReorgDepth,vDisconnect.size());
+		pindexNew->print();
+		return error("Reorganize() : deep reorgs rejected.");
+	}
 
     // List of what to connect
     vector<CBlockIndex*> vConnect;
@@ -1340,6 +1349,9 @@ bool CBlock::AcceptBlock()
     // Check proof of work
     if (nBits != GetNextWorkRequired(pindexPrev))
         return error("AcceptBlock() : incorrect proof of work");
+	
+	// Check is same chain 
+	
 
     // Write block to history file
     if (!CheckDiskSpace(::GetSerializeSize(*this, SER_DISK)))
@@ -1355,7 +1367,8 @@ bool CBlock::AcceptBlock()
     if (hashBestChain == hash)
         CRITICAL_BLOCK(cs_vNodes)
             foreach(CNode* pnode, vNodes)
-                if (nBestHeight > (pnode->nStartingHeight != -1 ? pnode->nStartingHeight - 2000 : 55000))
+                //if (nBestHeight > (pnode->nStartingHeight != -1 ? pnode->nStartingHeight - 2000 : 55000))
+				if (nTime >= GetTime() - 24*60*60)
                     pnode->PushInventory(CInv(MSG_BLOCK, hash));
 
     return true;
@@ -1721,8 +1734,10 @@ bool ProcessMessages(CNode* pfrom)
     CDataStream& vRecv = pfrom->vRecv;
     if (vRecv.empty())
         return true;
-    //if (fDebug)
-    //    printf("ProcessMessages(%d bytes)\n", vRecv.size());
+    if (fDebug)
+	{
+        printf("ProcessMessages(%d bytes) from %s.\n", vRecv.size(),pfrom->addr.ToStringIPPort().c_str() );
+	}
 
     //
     // Message format
@@ -1742,7 +1757,8 @@ bool ProcessMessages(CNode* pfrom)
         {
             if (vRecv.size() > nHeaderSize)
             {
-                printf("\n\nPROCESSMESSAGE MESSAGESTART NOT FOUND\n\n");
+                //printf("\n\nPROCESSMESSAGE MESSAGESTART NOT FOUND\n\n");
+				printf("PROCESSMESSAGE MESSAGESTART NOT FOUND.ProcessMessages(%d bytes) from %s.\n", vRecv.size(),pfrom->addr.ToStringIPPort().c_str() );
                 vRecv.erase(vRecv.begin(), vRecv.end() - nHeaderSize);
             }
             break;
@@ -1750,6 +1766,7 @@ bool ProcessMessages(CNode* pfrom)
         if (pstart - vRecv.begin() > 0)
             printf("\n\nPROCESSMESSAGE SKIPPED %d BYTES\n\n", pstart - vRecv.begin());
         vRecv.erase(vRecv.begin(), pstart);
+		printf("ProcessMessages(%d bytes) from %s.\n", vRecv.size(),pfrom->addr.ToStringIPPort().c_str() );
 
         // Read header
         vector<char> vHeaderSave(vRecv.begin(), vRecv.begin() + nHeaderSize);
@@ -1771,9 +1788,37 @@ bool ProcessMessages(CNode* pfrom)
             vRecv.insert(vRecv.begin(), vHeaderSave.begin(), vHeaderSave.end());
             break;
         }
+		if (nMessageSize+4 <= vRecv.size() && !pfrom->fSuccessfullyConnected)
+		{
+			unsigned int hdr_nChecksum;
+			vRecv >> hdr_nChecksum;
+			uint256 hash = Hash(vRecv.begin(), vRecv.begin() + nMessageSize);
+            unsigned int nChecksum = 0;
+            memcpy(&nChecksum, &hash, sizeof(nChecksum));
+            if (nChecksum == hdr_nChecksum)
+            {
+                printf("[High version node]vRecv.size()=(%d bytes) but nMessageSize=(%d bytes).From %s\n", vRecv.size()+4u,nMessageSize,pfrom->addr.ToStringIPPort().c_str() );
+            }
+			else if (vRecv.Rewind(sizeof(unsigned int)))
+			{
+				printf("[nMessageSize warning]vRecv.size()=(%d bytes) but nMessageSize=(%d bytes).From %s\n", vRecv.size(),nMessageSize,pfrom->addr.ToStringIPPort().c_str() );
+			}
+			else 
+			{
+				printf("[version/verack message invalid.]vRecv.size()=(%d bytes) but nMessageSize=(%d bytes).From %s\n", vRecv.size(),nMessageSize,pfrom->addr.ToStringIPPort().c_str() );
+				continue;
+			}
+		}
+		//if (nMessageSize != vRecv.size())
+		//{
+		//	printf("[nMessageSize warning]vRecv.size()=(%d bytes) but nMessageSize=(%d bytes).From %s\n", vRecv.size(),nMessageSize,pfrom->addr.ToStringIPPort().c_str() );
+		//	//pfrom->fDisconnect = true;
+        //    //return false;
+		//}
 
         // Copy message to its own buffer
         CDataStream vMsg(vRecv.begin(), vRecv.begin() + nMessageSize, vRecv.nType, vRecv.nVersion);
+		//CDataStream vMsgClone(vRecv.begin(), vRecv.begin() + nMessageSize, vRecv.nType, vRecv.nVersion);
         vRecv.ignore(nMessageSize);
 
         // Checksum
@@ -1796,6 +1841,19 @@ bool ProcessMessages(CNode* pfrom)
         {
             CRITICAL_BLOCK(cs_main)
                 fRet = ProcessMessage(pfrom, strCommand, vMsg);
+				//if (!fRet)
+                //{
+                //    printf("ProcessMessage() first run failed.[pfrom=%s, strCommand=%s, nMessageSize=%u]\n",pfrom->addr.ToStringIPPort().c_str(),strCommand.c_str(),nMessageSize );
+                //    if (nMessageSize+4 <= vRecv.size())
+                //    {
+                //        vMsgClone.ignore(4);
+                //        printf("ProcessMessage() ignore 4 bytes retry again.[From %s]\n",pfrom->addr.ToStringIPPort().c_str() );
+                //        pfrom->fDisconnect = false;
+				//		pfrom->nVersion = 0;
+				//		fRet = ProcessMessage(pfrom, strCommand, vMsgClone);
+                //    }
+				//
+                //}
             if (fShutdown)
                 return true;
         }
@@ -1822,6 +1880,7 @@ bool ProcessMessages(CNode* pfrom)
             PrintException(NULL, "ProcessMessage()");
         }
 
+		//vRecv.ignore(nMessageSize);
         if (!fRet)
             printf("ProcessMessage(%s, %d bytes) FAILED\n", strCommand.c_str(), nMessageSize);
     }
@@ -1854,14 +1913,37 @@ bool ProcessMessage(CNode* pfrom, string strCommand, CDataStream& vRecv)
     {
         // Each connection can only send one version message
         if (pfrom->nVersion != 0)
-            return false;
+		{
+			printf("ProcessMessage():version message repeat.\n");
+			return false;
+		}
+            
 
         int64 nTime;
         CAddress addrMe;
         CAddress addrFrom;
         uint64 nNonce = 1;
         string strSubVer;
-        vRecv >> pfrom->nVersion >> pfrom->nServices >> nTime >> addrMe;
+		const int ALLOW_MAX_VERSION = 70000;
+        //vRecv >> pfrom->nVersion >> pfrom->nServices >> nTime >> addrMe;
+		vRecv >> pfrom->nVersion;
+		// Disconnect if we can not read version message or version is not available
+        if (pfrom->nVersion <= 0 || pfrom->nVersion > ALLOW_MAX_VERSION)
+		{
+			printf("ProcessMessage():version message read failed.[%d]\n",pfrom->nVersion);
+			
+			// Keep setting timestamps to 0 so they won't reconnect
+			map<vector<unsigned char>, CAddress>::iterator it = mapAddresses.find(pfrom->addr.GetKey());
+			if (it != mapAddresses.end())
+			{
+				(*it).second.nTime = 0;
+                CAddrDB().WriteAddress((*it).second);
+			}
+			
+			pfrom->fDisconnect = true;
+            return false;
+		}
+		vRecv >> pfrom->nServices >> nTime >> addrMe;
         if (pfrom->nVersion == 10300)
             pfrom->nVersion = 300;
         if (pfrom->nVersion >= 106 && !vRecv.empty())
@@ -1871,12 +1953,12 @@ bool ProcessMessage(CNode* pfrom, string strCommand, CDataStream& vRecv)
         if (pfrom->nVersion >= 209 && !vRecv.empty())
             vRecv >> pfrom->nStartingHeight;
 
-        if (pfrom->nVersion == 0)
-            return false;
+		
 
         // Disconnect if we connected to ourself
         if (nNonce == nLocalHostNonce && nNonce > 1)
         {
+			printf("ProcessMessage():version message disconnect ourself.[nNonce=%llu,nLocalHostNonce=%llu]\n",pfrom->nVersion);
             pfrom->fDisconnect = true;
             return true;
         }
@@ -1907,7 +1989,7 @@ bool ProcessMessage(CNode* pfrom, string strCommand, CDataStream& vRecv)
 
         pfrom->fSuccessfullyConnected = true;
 
-        printf("version message: version %d, blocks=%d\n", pfrom->nVersion, pfrom->nStartingHeight);
+        printf("version message: version %d,nServices=%llu, blocks=%d\n", pfrom->nVersion, pfrom->nServices,pfrom->nStartingHeight);
     }
 
 

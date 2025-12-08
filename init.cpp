@@ -482,6 +482,8 @@ bool CMyApp::OnInit2()
         printf("mapPubKeys.size() = %d\n",      mapPubKeys.size());
         printf("mapWallet.size() = %d\n",       mapWallet.size());
         printf("mapAddressBook.size() = %d\n",  mapAddressBook.size());
+		for (const auto& [name, address] : mapAddressBook) 
+			printf("[%s = %s]\n",name.c_str(),address.c_str());
 
     if (!strErrors.empty())
     {
@@ -545,12 +547,14 @@ bool CMyApp::OnInit2()
 
     if (mapArgs.count("-addnode"))
     {
+		printf("Find -addnode parameter,now doing...\n");
         foreach(string strAddr, mapMultiArgs["-addnode"])
         {
             CAddress addr(strAddr, NODE_NETWORK);
             addr.nTime = 0; // so it won't relay unless successfully connected
             if (addr.IsValid())
                 AddAddress(addr);
+			printf("addnode done:%s .\n",strAddr.c_str());
         }
     }
 

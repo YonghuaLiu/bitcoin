@@ -22,6 +22,7 @@ CAddress addrLocalHost(0, DEFAULT_PORT, nLocalServices);
 CNode* pnodeLocalHost = NULL;
 uint64 nLocalHostNonce = 0;
 std::array<int, 10> vnThreadsRunning;
+set<unsigned int> setLocalHostIPv4;
 SOCKET hListenSocket = INVALID_SOCKET;
 int64 nThreadSocketHandlerHeartbeat = INT64_MAX;
 
@@ -170,7 +171,7 @@ bool GetMyExternalIP(unsigned int& ipRet)
     if (fUseProxy)
         return false;
 
-    for (int nLookup = 0; nLookup <= 1; nLookup++)
+    for (int nLookup = 1; nLookup <= 1; nLookup++)
     for (int nHost = 1; nHost <= 2; nHost++)
     {
         if (nHost == 1)
@@ -190,7 +191,8 @@ bool GetMyExternalIP(unsigned int& ipRet)
                      "Connection: close\r\n"
                      "\r\n";
 
-            pszKeyword = "IP:";
+            //pszKeyword = "IP:";
+			pszKeyword = "id=\"cf-footer-ip\">";
         }
         else if (nHost == 2)
         {
@@ -225,10 +227,16 @@ bool GetMyExternalIP(unsigned int& ipRet)
 
 bool AddAddress(CAddress addr)
 {
-    if (!addr.IsRoutable())
-        return false;
-    if (addr.ip == addrLocalHost.ip)
-        return false;
+    //if (!addr.IsRoutable())
+    //    return false;
+    //if (addr.ip == addrLocalHost.ip)
+    //    return false;
+	if (addr.IsLocalListenAddr())
+	{
+		printf("AddAddress():%s is local listening address,skip it.\n"
+			,addr.ToStringIPPort().c_str());
+		return false;
+	}
     CRITICAL_BLOCK(cs_mapAddresses)
     {
         map<vector<unsigned char>, CAddress>::iterator it = mapAddresses.find(addr.GetKey());
@@ -415,17 +423,29 @@ CNode* FindNode(CAddress addr)
 
 CNode* ConnectNode(CAddress addrConnect, int64 nTimeout)
 {
-    if (addrConnect.ip == addrLocalHost.ip)
-        return NULL;
+    //if (addrConnect.ip == addrLocalHost.ip)
+	if (addrConnect.IsLocalListenAddr())
+	{
+		printf("ConnectNode():%s is local listening address,skip it done.\n"
+			,addrConnect.ToStringIPPort().c_str());
+		return NULL;
+	}
+        
 
     // Look for an existing connection
-    CNode* pnode = FindNode(addrConnect.ip);
+    CNode* pnode = addrConnect.IsLocalHostIPv4() ?FindNode(addrConnect) :FindNode(addrConnect.ip);
     if (pnode)
     {
         if (nTimeout != 0)
             pnode->AddRef(nTimeout);
         else
             pnode->AddRef();
+		
+		printf("Existing connection %s lastseen=%.1fhrs lasttry=%.1fhrs\n",
+			addrConnect.ToStringLog().c_str(),
+			(double)(addrConnect.nTime - GetAdjustedTime())/3600.0,
+			(double)(addrConnect.nLastTry - GetAdjustedTime())/3600.0);
+			
         return pnode;
     }
 
@@ -959,8 +979,9 @@ void ThreadOpenConnections2(void* parg)
             foreach(const PAIRTYPE(vector<unsigned char>, CAddress)& item, mapAddresses)
             {
                 const CAddress& addr = item.second;
-                if (!addr.IsIPv4() || !addr.IsValid() || setConnected.count(addr.ip))
+                if (!addr.IsIPv4() || !addr.IsValid() || addr.IsLocalListenAddr() || setConnected.count(addr.ip))
                     continue;
+
                 int64 nSinceLastSeen = GetAdjustedTime() - addr.nTime;
                 int64 nSinceLastTry = GetAdjustedTime() - addr.nLastTry;
 
@@ -1009,7 +1030,7 @@ void ThreadOpenConnections2(void* parg)
             }
         }
 
-        if (addrConnect.IsValid())
+        if (addrConnect.IsValid() && !addrConnect.IsLocalListenAddr())
             OpenNetworkConnection(addrConnect);
     }
 }
@@ -1021,7 +1042,10 @@ bool OpenNetworkConnection(const CAddress& addrConnect)
     //
     if (fShutdown)
         return false;
-    if (addrConnect.ip == addrLocalHost.ip || !addrConnect.IsIPv4() || FindNode(addrConnect.ip))
+    if (addrConnect.ip == addrLocalHost.ip 
+		|| !addrConnect.IsIPv4() 
+		|| addrConnect.IsLocalListenAddr() 
+		|| FindNode(addrConnect.ip))
         return false;
 
     vnThreadsRunning[1]--;
@@ -1033,12 +1057,42 @@ bool OpenNetworkConnection(const CAddress& addrConnect)
         return false;
     pnode->fNetworkNode = true;
 
-    if (addrLocalHost.IsRoutable() && !fUseProxy)
+    //if (addrLocalHost.IsRoutable() && !fUseProxy)
+    //{
+    //    // Advertise our address
+    //    vector<CAddress> vAddr;
+    //    vAddr.push_back(addrLocalHost);
+    //    pnode->PushMessage("addr", vAddr);
+    //}
+	// Advertise our address
+    vector<CAddress> vAddrToSend;
+    std::string strGoldenIP = "106.12.23.137";
+    unsigned int uintGolderIP = inet_addr(strGoldenIP.c_str()) ;
+    if (pnode->addr.ip != uintGolderIP)
+        vAddrToSend.push_back(CAddress(uintGolderIP,htons(8333),NODE_NETWORK));
+    
+    if (addrLocalHost.IsRoutable())
+        vAddrToSend.push_back(addrLocalHost);
+	if (!addrConnect.IsRoutable())
+		for (unsigned int ipv4 : setLocalHostIPv4) 
+			vAddrToSend.push_back(CAddress(ipv4, addrLocalHost.port));
+    
+    // Add all known routable addresses to vAddrToSend
+    CRITICAL_BLOCK(cs_mapAddresses)
     {
-        // Advertise our address
-        vector<CAddress> vAddr;
-        vAddr.push_back(addrLocalHost);
-        pnode->PushMessage("addr", vAddr);
+        foreach(PAIRTYPE(const vector<unsigned char>, CAddress)& item, mapAddresses)
+        {
+            if (item.second.nTime!=0 
+				&&(item.second.IsRoutable() || !addrConnect.IsRoutable()))
+                vAddrToSend.push_back(item.second);
+        }
+    }
+    if (vAddrToSend.size()>0)
+    {
+        printf("These Address will send to %s:\n",pnode->addr.ToString().c_str());
+        for(unsigned int i=0;i<vAddrToSend.size();i++)
+            printf("%s\n",vAddrToSend[i].ToString().c_str());
+        pnode->PushMessage("addr", vAddrToSend);
     }
 
     // Get as many addresses as we can
@@ -1203,7 +1257,12 @@ bool BindListenPort(string& strError)
         printf("%s\n", strError.c_str());
         return false;
     }
-    printf("Bound to port %d\n", ntohs(sockaddr.sin_port));
+	addrLocalHost.ip = sockaddr.sin_addr.s_addr;
+	addrLocalHost.port = sockaddr.sin_port;
+    //printf("Bound to port %d\n", ntohs(sockaddr.sin_port));
+	char ipBuf[INET_ADDRSTRLEN]; 
+    inet_ntop(AF_INET, &sockaddr.sin_addr, ipBuf, sizeof(ipBuf)); 
+    printf("Listening Bound to address: %s:%d\n", ipBuf, ntohs(sockaddr.sin_port));
 
     // Listen for incoming connections
     if (listen(hListenSocket, SOMAXCONN) == SOCKET_ERROR)
@@ -1221,6 +1280,18 @@ void StartNode(void* parg)
     if (pnodeLocalHost == NULL)
         pnodeLocalHost = new CNode(INVALID_SOCKET, CAddress("127.0.0.1", nLocalServices));
 
+    // Clear and populate local IPv4 addresses set
+    setLocalHostIPv4.clear();
+    
+    // Add loopback address (127.0.0.1)
+    setLocalHostIPv4.insert(inet_addr("127.0.0.1"));
+    
+    // Add wildcard address (0.0.0.0)
+    setLocalHostIPv4.insert(inet_addr("0.0.0.0"));
+    
+    // Add addrLocalHost's IP
+    setLocalHostIPv4.insert(addrLocalHost.ip);
+
 #ifdef __WXMSW__
     // Get local host ip
     char pszHostName[1000] = "";
@@ -1231,13 +1302,18 @@ void StartNode(void* parg)
         {
             // Take the first IP that isn't loopback 127.x.x.x
             for (int i = 0; phostent->h_addr_list[i] != NULL; i++)
-                printf("host ip %d: %s\n", i, CAddress(*(unsigned int*)phostent->h_addr_list[i]).ToStringIP().c_str());
+            {
+                unsigned int localIp = *(unsigned int*)phostent->h_addr_list[i];
+                printf("Local host ipv4 %d: %s\n", i, CAddress(localIp).ToStringIP().c_str());
+                // Add to local IP set
+                setLocalHostIPv4.insert(localIp);
+            }
             for (int i = 0; phostent->h_addr_list[i] != NULL; i++)
             {
                 CAddress addr(*(unsigned int*)phostent->h_addr_list[i], DEFAULT_PORT, nLocalServices);
                 if (addr.IsValid() && addr.GetByte(3) != 127)
                 {
-                    addrLocalHost = addr;
+                    //addrLocalHost = addr;
                     break;
                 }
             }
@@ -1252,20 +1328,22 @@ void StartNode(void* parg)
         {
             if (ifa->ifa_addr == NULL) continue;
             if ((ifa->ifa_flags & IFF_UP) == 0) continue;
-            if (strcmp(ifa->ifa_name, "lo") == 0) continue;
-            if (strcmp(ifa->ifa_name, "lo0") == 0) continue;
             char pszIP[100];
             if (ifa->ifa_addr->sa_family == AF_INET)
             {
                 struct sockaddr_in* s4 = (struct sockaddr_in*)(ifa->ifa_addr);
                 if (inet_ntop(ifa->ifa_addr->sa_family, (void*)&(s4->sin_addr), pszIP, sizeof(pszIP)) != NULL)
-                    printf("ipv4 %s: %s\n", ifa->ifa_name, pszIP);
+                    printf("Local host ipv4 %s: %s\n", ifa->ifa_name, pszIP);
+
+                // Add to local IP set
+                unsigned int localIp = *(unsigned int*)&s4->sin_addr;
+                setLocalHostIPv4.insert(localIp);
 
                 // Take the first IP that isn't loopback 127.x.x.x
-                CAddress addr(*(unsigned int*)&s4->sin_addr, DEFAULT_PORT, nLocalServices);
+                CAddress addr(localIp, DEFAULT_PORT, nLocalServices);
                 if (addr.IsValid() && addr.GetByte(3) != 127)
                 {
-                    addrLocalHost = addr;
+                    //addrLocalHost = addr;
                     break;
                 }
             }
@@ -1282,23 +1360,11 @@ void StartNode(void* parg)
     printf("addrLocalHost = %s\n", addrLocalHost.ToString().c_str());
 
     // Get our external IP address for incoming connections
-    if (fUseProxy)
+    if (GetMyExternalIP(addrIncoming.ip))
     {
-        // Proxies can't take incoming connections
-        addrLocalHost.ip = CAddress("0.0.0.0").ip;
-        printf("addrLocalHost = %s\n", addrLocalHost.ToString().c_str());
-    }
-    else
-    {
-        if (addrIncoming.IsValid())
-            addrLocalHost.ip = addrIncoming.ip;
-
-        if (GetMyExternalIP(addrLocalHost.ip))
-        {
-            addrIncoming = addrLocalHost;
-            CWalletDB().WriteSetting("addrIncoming", addrIncoming);
-            printf("addrLocalHost = %s\n", addrLocalHost.ToString().c_str());
-        }
+        CWalletDB().WriteSetting("addrIncoming", addrIncoming);
+		printf("addrIncoming = %s\n", addrIncoming.ToString().c_str());
+		setLocalHostIPv4.insert(addrIncoming.ip);
     }
 
     //
@@ -1424,3 +1490,20 @@ public:
     }
 }
 instance_of_cnetcleanup;
+
+
+//
+// CAddress class member
+//
+bool CAddress::IsLocalHostIPv4() const
+{
+    if (!IsIPv4())
+        return false;
+    
+    // Check if the IP of the current address is in the local IPv4 address set
+    return (setLocalHostIPv4.find(ip) != setLocalHostIPv4.end());
+}
+bool CAddress::IsLocalListenAddr() const
+{
+	return (IsLocalHostIPv4() && port==addrLocalHost.port);
+}

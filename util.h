@@ -152,6 +152,9 @@ uint64 GetRand(uint64 nMax);
 int64 GetTime();
 int64 GetAdjustedTime();
 void AddTimeData(unsigned int ip, int64 nTime);
+const char* GetFileNameWithoutPath(const char* fullPath) ;
+double GetCurrentProcessMemoryMB() ;
+
 
 
 

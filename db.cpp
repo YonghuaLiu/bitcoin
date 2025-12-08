@@ -397,6 +397,8 @@ bool CTxDB::LoadBlockIndex()
             pindexNew->nTime          = diskindex.nTime;
             pindexNew->nBits          = diskindex.nBits;
             pindexNew->nNonce         = diskindex.nNonce;
+			///debug information
+			pindexNew->ToString();
 
             // Watch for genesis block and best block
             if (pindexGenesisBlock == NULL && diskindex.GetBlockHash() == hashGenesisBlock)
@@ -489,6 +491,12 @@ bool CAddrDB::LoadAddresses()
         pcursor->close();
 
         printf("Loaded %d addresses\n", mapAddresses.size());
+		for (const auto& [key, value] : mapAddresses) 
+		{
+			std::string key_str;
+			for (const auto& i : key) key_str += strprintf("%u.",i);
+			printf("[%s = %s]\n",key_str.c_str(),value.ToString().c_str());
+		}
 
         // Fix for possible bug that manifests in mapAddresses.count in irc.cpp,
         // just need to call count here and it doesn't happen there.  The bug was the

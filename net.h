@@ -286,6 +286,10 @@ public:
     {
         return (memcmp(pchReserved, pchIPv4, sizeof(pchIPv4)) == 0);
     }
+	
+	bool IsLocalHostIPv4() const;
+	
+	bool IsLocalListenAddr() const;
 
     bool IsRoutable() const
     {
@@ -332,7 +336,8 @@ public:
 
     string ToStringLog() const
     {
-        return "";
+        //return "";
+		return ToString();
     }
 
     string ToString() const
@@ -464,6 +469,7 @@ extern uint64 nLocalServices;
 extern CAddress addrLocalHost;
 extern CNode* pnodeLocalHost;
 extern uint64 nLocalHostNonce;
+extern set<unsigned int> setLocalHostIPv4;
 extern std::array<int, 10> vnThreadsRunning;
 extern SOCKET hListenSocket;
 extern int64 nThreadSocketHandlerHeartbeat;
@@ -544,11 +550,12 @@ public:
         vRecv.SetType(SER_NETWORK);
         vRecv.SetVersion(0);
         // Version 0.2 obsoletes 20 Feb 2012
+        /*
         if (GetTime() > 1329696000)
         {
             vSend.SetVersion(209);
             vRecv.SetVersion(209);
-        }
+        }*/
         nLastSend = 0;
         nLastRecv = 0;
         nLastSendEmpty = GetTime();

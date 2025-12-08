@@ -4,6 +4,14 @@
 
 #include "headers.h"
 
+//用于开发阶段支持内存监测功能
+#include <wx/process.h>
+#ifdef _WIN32
+#include <psapi.h>  // Windows 平台依赖
+#else
+#include <sys/resource.h>  // Linux/macOS 依赖
+#include <unistd.h>
+#endif
 
 map<string, string> mapArgs;
 map<string, vector<string> > mapMultiArgs;
@@ -416,6 +424,10 @@ void ParseParameters(int argc, char* argv[])
 {
     mapArgs.clear();
     mapMultiArgs.clear();
+	for (int i = 0; i < argc; i++)
+		printf("%s ",argv[i]);
+	printf("\n");
+
     for (int i = 0; i < argc; i++)
     {
         char psz[10000];
@@ -653,4 +665,45 @@ void AddTimeData(unsigned int ip, int64 nTime)
             printf("%+"PRI64d"  ", n);
         printf("|  nTimeOffset = %+"PRI64d"  (%+"PRI64d" minutes)\n", nTimeOffset, nTimeOffset/60);
     }
+}
+
+
+const char* GetFileNameWithoutPath(const char* fullPath) {
+    if (!fullPath) return "";
+
+    // thread_local：每个线程拥有独立的 fileName 副本，无竞争
+    thread_local std::string fileName;
+    std::string path(fullPath);
+    size_t pos = path.find_last_of("/\\");
+
+    if (pos != std::string::npos) {
+        fileName = path.substr(pos + 1);
+        return fileName.c_str();
+    } else {
+        return fullPath;
+    }
+}
+
+// 通用函数：获取当前程序物理内存占用（单位：MB）,仅用于开发阶段支持内存监测功能
+double GetCurrentProcessMemoryMB() {
+    double memoryMB = 0.0;
+
+#ifdef _WIN32
+    // Windows 平台：通过 wxProcess 获取当前进程句柄，配合 PSAPI
+    HANDLE hProcess = ::GetCurrentProcess();
+    PROCESS_MEMORY_COUNTERS pmc;
+    if (::GetProcessMemoryInfo(hProcess, &pmc, sizeof(pmc))) {
+        // WorkingSetSize = 物理内存占用（字节），转换为 MB
+        memoryMB = static_cast<double>(pmc.WorkingSetSize) / 1024 / 1024;
+    }
+#else
+    // Linux/macOS 平台（逻辑完全一致，合并为一个分支）
+    struct rusage usage;
+    if (getrusage(RUSAGE_SELF, &usage) == 0) {
+        // 两者 ru_maxrss 单位都是 KB，统一转换为 MB
+        memoryMB = static_cast<double>(usage.ru_maxrss) / 1024;
+    }
+#endif
+
+    return memoryMB;
 }
